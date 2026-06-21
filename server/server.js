@@ -24,6 +24,7 @@ app.use(
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, '') : null,
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:3000',
@@ -39,7 +40,12 @@ app.use(
       if (process.env.NODE_ENV === 'development' && origin.startsWith('http://localhost')) {
         return callback(null, true);
       }
-      if (allowedOrigins.includes(origin)) {
+      // Allow all Vercel preview deployments
+      if (origin.endsWith('.vercel.app')) {
+        return callback(null, true);
+      }
+      
+      if (allowedOrigins.includes(origin) || allowedOrigins.includes(origin + '/')) {
         callback(null, true);
       } else {
         callback(new Error(`CORS: Origin ${origin} not allowed`));
